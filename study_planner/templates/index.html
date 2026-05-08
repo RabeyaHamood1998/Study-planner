@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Planner</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 620px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .header .emoji { font-size: 48px; display: block; margin-bottom: 10px; }
+        .header h1 { font-size: 26px; font-weight: 700; color: #fff; }
+        .header p { margin-top: 8px; color: rgba(255,255,255,0.45); font-size: 13px; }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #e94560;
+            margin: 28px 0 14px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.65);
+            margin-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s, background 0.2s;
+            outline: none;
+        }
+        input::placeholder { color: rgba(255,255,255,0.22); }
+        textarea::placeholder { color: rgba(255,255,255,0.22); }
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #e94560;
+            background: rgba(255,255,255,0.1);
+        }
+        select option { background: #1a1a2e; color: #fff; }
+
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+        /* ── Topics Builder ── */
+        #topics-container { display: flex; flex-direction: column; gap: 10px; }
+
+        .topic-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 10px;
+            align-items: center;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .topic-row input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            border-radius: 0;
+            padding: 6px 4px;
+            font-size: 14px;
+        }
+        .topic-row input:focus {
+            border-bottom-color: #e94560;
+            background: transparent;
+        }
+
+        .topic-row select {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 13px;
+            width: auto;
+        }
+
+        .remove-btn {
+            background: rgba(233,69,96,0.15);
+            border: 1px solid rgba(233,69,96,0.25);
+            border-radius: 7px;
+            color: #e94560;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px 9px;
+            transition: background 0.2s;
+            line-height: 1;
+        }
+        .remove-btn:hover { background: rgba(233,69,96,0.3); }
+
+        .add-topic-btn {
+            margin-top: 10px;
+            width: 100%;
+            padding: 10px;
+            background: rgba(255,255,255,0.04);
+            border: 1px dashed rgba(255,255,255,0.2);
+            border-radius: 10px;
+            color: rgba(255,255,255,0.5);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .add-topic-btn:hover {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border-color: rgba(255,255,255,0.35);
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255,255,255,0.07);
+            margin: 24px 0;
+        }
+
+        /* ── Deadline type toggle ── */
+        .toggle-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .toggle-btn {
+            flex: 1;
+            padding: 9px;
+            border-radius: 9px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.5);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .toggle-btn.active {
+            background: rgba(233,69,96,0.2);
+            border-color: #e94560;
+            color: #fff;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #e94560, #c23152);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            margin-top: 10px;
+            letter-spacing: 0.3px;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(233,69,96,0.4);
+        }
+        .submit-btn:active { transform: translateY(0); }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.2);
+        }
+
+        .saved-plan {
+            display: block;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            text-decoration: none;
+            color: #fff;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .saved-plan:hover {
+            background: rgba(255,255,255,0.09);
+            border-color: rgba(233,69,96,0.45);
+        }
+        .saved-plan small {
+            display: block;
+            margin-top: 5px;
+            color: rgba(255,255,255,0.45);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+
+    <div class="header">
+        <span class="emoji">📚</span>
+        <h1>Study Planner</h1>
+        <p>Tell us about your subject and we'll build a personalized study plan</p>
+    </div>
+
+    {% if active_plans %}
+        <div class="section-title">Continue A Saved Plan</div>
+        {% for plan in active_plans %}
+            <a class="saved-plan" href="/plan/{{ plan.id }}">
+                <strong>{{ plan.name }} - {{ plan.subject }}</strong>
+                <small>Deadline: {{ plan.deadline_date }} · Last updated: {{ plan.updated_at }}</small>
+            </a>
+        {% endfor %}
+
+        <div class="divider"></div>
+    {% endif %}
+
+    <form action="/predict" method="POST" onsubmit="packTopics()">
+
+        <!-- ── Personal Info ── -->
+        <div class="section-title">Personal Info</div>
+        <div class="two-col">
+            <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" name="name" placeholder="e.g. Alex" required>
+            </div>
+            <div class="form-group">
+                <label>Subject Name</label>
+                <input type="text" name="subject" placeholder="e.g. Mathematics" required>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ── Course Topics ── -->
+        <div class="section-title">Course Topics &amp; Difficulty</div>
+        <label style="margin-bottom:10px; display:block;">Add each topic and rate how well you know it</label>
+
+        <div id="topics-container"></div>
+        <button type="button" class="add-topic-btn" onclick="addTopic()">+ Add Another Topic</button>
+        <input type="hidden" name="topics_data" id="topics-data">
+
+        <div class="form-group" style="margin-top:16px;">
+            <label>Lecture Notes or Materials (Optional)</label>
+            <textarea name="lecture_material" placeholder="Example: Derivatives measure instantaneous rate of change. The chain rule is used for composite functions."></textarea>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ── Study Schedule ── -->
+        <div class="section-title">Study Schedule</div>
+        <div class="two-col">
+            <div class="form-group">
+                <label>Study Hours Available Per Day</label>
+                <input type="number" name="hours_per_day" min="0.5" max="16" step="0.5" placeholder="e.g. 3" required>
+            </div>
+            <div class="form-group">
+                <label>Preferred Study Time</label>
+                <select name="study_time">
+                    <option value="morning">🌅 Morning</option>
+                    <option value="afternoon">☀️ Afternoon</option>
+                    <option value="evening" selected>🌙 Evening</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ── Deadline ── -->
+        <div class="section-title">Deadline</div>
+        <div class="toggle-group">
+            <div class="toggle-btn active" onclick="setDeadlineType('exam', this)">📝 Exam</div>
+            <div class="toggle-btn" onclick="setDeadlineType('assignment', this)">📄 Assignment</div>
+            <div class="toggle-btn" onclick="setDeadlineType('quiz', this)">🧩 Quiz</div>
+        </div>
+        <input type="hidden" name="deadline_type" id="deadline_type" value="exam">
+
+        <div class="two-col">
+            <div class="form-group">
+                <label id="deadline-label">Exam Date</label>
+                <input type="date" name="deadline_date" id="deadline_date" required>
+            </div>
+            <div class="form-group">
+                <label>Energy Level Today</label>
+                <select name="energy_level">
+                    <option value="high">⚡ High</option>
+                    <option value="medium" selected>😐 Medium</option>
+                    <option value="low">😴 Low</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ── Academic Background (for ML) ── -->
+        <div class="section-title">Academic Background</div>
+        <div class="two-col">
+            <div class="form-group">
+                <label>Attendance Percentage</label>
+                <input type="number" name="attendance_percent" min="0" max="100" placeholder="e.g. 75" required>
+            </div>
+            <div class="form-group">
+                <label>Assignments Completed</label>
+                <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;">
+                    <input type="number" name="assignments_completed" min="0" placeholder="e.g. 9" required>
+                    <span style="color: rgba(255,255,255,0.4); font-size: 13px; text-align:center;">out of</span>
+                    <input type="number" name="assignments_total" min="1" placeholder="e.g. 14" required>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Generate My Study Plan →</button>
+    </form>
+
+    <div class="footer-note">Your data is only used to personalize your plan</div>
+</div>
+
+<script>
+    // Set min date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('deadline_date').setAttribute('min', today);
+
+    // Deadline type toggle
+    function setDeadlineType(type, el) {
+        document.getElementById('deadline_type').value = type;
+        document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        const labels = { exam: 'Exam Date', assignment: 'Assignment Due Date', quiz: 'Quiz Date' };
+        document.getElementById('deadline-label').textContent = labels[type];
+    }
+
+    // Topic rows
+    const difficulties = [
+        { value: 'dont_know',  label: "🔴 Don't Know"  },
+        { value: 'struggling', label: '🟠 Struggling'  },
+        { value: 'okay',       label: '🟡 Okay'        },
+        { value: 'good',       label: '🟢 Good'        },
+    ];
+
+    let topicCount = 0;
+
+    function addTopic(defaultName = '', defaultDiff = 'okay') {
+        topicCount++;
+        const container = document.getElementById('topics-container');
+
+        const row = document.createElement('div');
+        row.className = 'topic-row';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = `Topic ${topicCount} — e.g. Calculus`;
+        input.value = defaultName;
+        input.className = 'topic-name-input';
+
+        const select = document.createElement('select');
+        select.className = 'topic-diff-select';
+        difficulties.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.value;
+            opt.textContent = d.label;
+            if (d.value === defaultDiff) opt.selected = true;
+            select.appendChild(opt);
+        });
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'remove-btn';
+        removeBtn.textContent = '✕';
+        removeBtn.onclick = () => row.remove();
+
+        row.appendChild(input);
+        row.appendChild(select);
+        row.appendChild(removeBtn);
+        container.appendChild(row);
+    }
+
+    // Pack topics into hidden field before submit
+    function packTopics() {
+        const rows = document.querySelectorAll('.topic-row');
+        const topics = [];
+        rows.forEach(row => {
+            const name = row.querySelector('.topic-name-input').value.trim();
+            const diff = row.querySelector('.topic-diff-select').value;
+            if (name) topics.push({ name, difficulty: diff });
+        });
+        document.getElementById('topics-data').value = JSON.stringify(topics);
+    }
+
+    // Start with one topic row
+    addTopic();
+</script>
+</body>
+</html>
